@@ -1,0 +1,25 @@
+export const frequencies=[31,63,125,250,500,1000,2000,4000,8000,16000];
+export const presets:Record<string,number[]>={
+ Flat:[0,0,0,0,0,0,0,0,0,0],Balanced:[2,2,1,0,0,1,1,2,2,1],
+ 'Bass Boost':[5,6,4,2,0,0,0,0,0,0],'Deep Bass':[6,5,2,0,-1,-1,0,1,1,0],
+ Vocal:[-2,-1,0,1,3,4,3,1,0,-1],Pop:[2,3,1,-1,0,2,3,2,1,1],Rock:[4,3,1,-1,-2,1,3,3,2,1],Jazz:[3,2,0,1,2,2,1,2,3,3],Classical:[2,1,0,0,1,1,1,2,3,2],EDM:[5,4,2,0,-1,-1,1,2,3,3],Acoustic:[1,0,1,2,2,1,1,2,1,0],Cinema:[3,3,1,0,1,2,1,2,2,1],'Night Drive':[-1,0,1,1,1,1,0,-1,-2,-2]
+};
+export type Tune={eq:number[],preset:string,enabled:boolean,preamp:number,bass:number,bassFreq:number,loudness:boolean,balance:number,fader:number,spatial:string,width:number,clarity:number,compress:boolean,limiter:boolean,sub:number,crossover:number,phase:string,channels:number[],distances:number[],paramFreq:number,paramGain:number,paramQ:number};
+export const defaults:Tune={eq:[...presets.Balanced],preset:'Balanced',enabled:true,preamp:0,bass:0,bassFreq:80,loudness:false,balance:0,fader:0,spatial:'Standard',width:0,clarity:0,compress:false,limiter:true,sub:0,crossover:80,phase:'0°',channels:[0,0,0,0],distances:[110,65,140,100],paramFreq:1000,paramGain:0,paramQ:1};
+export const db=(v:number)=>Math.pow(10,v/20);
+export function headroom(t:Tune){return Math.max(0,(t.enabled?t.eq.reduce((a,v)=>a+Math.max(0,v)*.42,0):0)+t.bass+(t.loudness?3:0)+t.clarity+Math.max(0,t.paramGain)+Math.max(0,t.preamp));}
+export class BrowserAudioEngine{
+ ctx:AudioContext; source:MediaElementAudioSourceNode; pre:GainNode; bands:BiquadFilterNode[]; bass:BiquadFilterNode; loud:BiquadFilterNode; voice:BiquadFilterNode; param:BiquadFilterNode; split:ChannelSplitterNode; merge:ChannelMergerNode; ll:GainNode; lr:GainNode; rr:GainNode; rl:GainNode; pan:StereoPannerNode; comp:DynamicsCompressorNode; limit:DynamicsCompressorNode; master:GainNode; meter:AnalyserNode;
+ constructor(media:HTMLAudioElement){
+  const ctx=this.ctx=new AudioContext();this.source=ctx.createMediaElementSource(media);this.pre=ctx.createGain();this.bands=frequencies.map(f=>{const n=ctx.createBiquadFilter();n.type='peaking';n.frequency.value=f;n.Q.value=1.05;return n});this.bass=ctx.createBiquadFilter();this.bass.type='lowshelf';this.loud=ctx.createBiquadFilter();this.loud.type='lowshelf';this.loud.frequency.value=140;this.voice=ctx.createBiquadFilter();this.voice.type='peaking';this.voice.frequency.value=2400;this.voice.Q.value=.85;this.param=ctx.createBiquadFilter();this.param.type='peaking';this.split=ctx.createChannelSplitter(2);this.merge=ctx.createChannelMerger(2);this.ll=ctx.createGain();this.lr=ctx.createGain();this.rr=ctx.createGain();this.rl=ctx.createGain();this.pan=ctx.createStereoPanner();this.comp=ctx.createDynamicsCompressor();this.limit=ctx.createDynamicsCompressor();this.master=ctx.createGain();this.meter=ctx.createAnalyser();this.meter.fftSize=256;this.master.gain.value=0;
+  this.source.connect(this.pre);let prev:AudioNode=this.pre;for(const n of [...this.bands,this.bass,this.loud,this.voice,this.param]){prev.connect(n);prev=n}
+  // Use speaker interpretation for mono-to-stereo expansion before the splitter.
+  const stereo=ctx.createGain();stereo.channelCount=2;stereo.channelCountMode='explicit';stereo.channelInterpretation='speakers';prev.connect(stereo);stereo.connect(this.split);
+  this.split.connect(this.ll,0);this.split.connect(this.lr,0);this.split.connect(this.rr,1);this.split.connect(this.rl,1);this.ll.connect(this.merge,0,0);this.rl.connect(this.merge,0,0);this.rr.connect(this.merge,0,1);this.lr.connect(this.merge,0,1);this.merge.connect(this.pan);this.pan.connect(this.comp);this.comp.connect(this.limit);this.limit.connect(this.master);this.master.connect(this.meter);this.meter.connect(ctx.destination);
+ }
+ update(t:Tune,bypass:boolean,volume:number){const now=this.ctx.currentTime;const set=(p:AudioParam,v:number)=>p.setTargetAtTime(v,now,.025);const t0=bypass?{...defaults,eq:[...presets.Flat],enabled:false,preamp:0,bass:0,loudness:false,clarity:0,width:0,balance:0,compress:false,limiter:false,paramGain:0}:t;set(this.pre.gain,db(t0.preamp-headroom(t0)));this.bands.forEach((n,i)=>set(n.gain,t0.enabled?t0.eq[i]:0));set(this.bass.frequency,t0.bassFreq);set(this.bass.gain,t0.bass);set(this.loud.gain,t0.loudness?3:0);set(this.voice.gain,t0.clarity);set(this.param.frequency,t0.paramFreq);set(this.param.Q,t0.paramQ);set(this.param.gain,t0.paramGain);
+ const w=t0.width/100*.42;const norm=1+2*w;set(this.ll.gain,(1+w)/norm);set(this.rr.gain,(1+w)/norm);set(this.lr.gain,-w/norm);set(this.rl.gain,-w/norm);set(this.pan.pan,t0.balance/10);
+ set(this.comp.threshold,t0.compress?-22:0);set(this.comp.ratio,t0.compress?3:1);set(this.comp.knee,t0.compress?18:0);set(this.comp.attack,.01);set(this.comp.release,.16);set(this.limit.threshold,t0.limiter?-3:0);set(this.limit.ratio,t0.limiter?20:1);set(this.limit.knee,0);set(this.limit.attack,.003);set(this.limit.release,.1);set(this.master.gain,Math.max(0,Math.min(1,volume/100))*.8);
+ }
+ close(){this.ctx.close().catch(()=>{})}
+}
