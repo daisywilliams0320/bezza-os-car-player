@@ -20,7 +20,7 @@ setInterval(()=>{},1000);
  try{
   const port=await c.listen(),base='http://127.0.0.1:'+port;assert.equal(c.server.address().address,'127.0.0.1');
   const get=()=>fetch(base+'/api/v42/status').then(r=>r.json());const init=await get();assert.equal(init.phase,'idle');assert.equal(init.tls,false);assert(init.executableReady);assert.equal(init.resolution,'DHU default (device negotiated)');assert.match(init.token,/^[a-f0-9]{64}$/);
-  assert.equal((await fetch(base+'/')).status,200);
+  const page=await fetch(base+'/');assert.equal(page.status,200);assert.equal(page.headers.get('referrer-policy'),'strict-origin-when-cross-origin');
   assert.equal((await fetch(base+'/api/v42/status',{headers:{Origin:'https://evil.example'}})).status,403);
   assert.equal((await fetch(base+'/api/v42/status',{headers:{'Sec-Fetch-Site':'cross-site'}})).status,403);
   assert.equal((await fetch(base+'/api/v42/launch',{method:'POST'})).status,403);
