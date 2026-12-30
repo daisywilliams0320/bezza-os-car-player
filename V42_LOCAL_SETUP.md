@@ -49,7 +49,7 @@ chmod +x ~/Library/Android/sdk/extras/google/auto/desktop-head-unit
 Do not move the DHU binary away from its companion libraries.
 
 ## 3. Test the dashboard
-Keep the companion Terminal running. In Chrome **on the remote iMac**, open **http://127.0.0.1:8766/** (exact address, not localhost or the MacBook's browser). The original logical canvas is 1280 × 720. Choose the fullscreen button if desired. Open Android Auto in the dock, then click Launch Android Auto. The companion requests 1280 × 720 / 160 dpi / 30 fps via a temporary DHU ini file. The actual negotiated display depends on DHU and phone.
+Keep the companion Terminal running. In Chrome **on the remote iMac**, open **http://127.0.0.1:8766/** (exact address, not localhost or the MacBook's browser). The original logical canvas is 1280 × 720. Choose the fullscreen button if desired. Open Android Auto in the dock, then click Launch Android Auto. The companion uses the same default DHU display profile as the working manual command (no custom ini file); the dashboard itself remains 1280 × 720 logical pixels. The actual receiver display depends on DHU and phone. The companion keeps console input open and prints DHU logs to its Terminal for troubleshooting.
 
 Status meanings:
 - Receiver stopped: no companion-owned DHU child process.
