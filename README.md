@@ -1,5 +1,8 @@
-# Bezza OS V4.0 / V4.1 — Functional Web Edition
+# Bezza OS V4.2 — Local Android Auto Integration Test Edition
 A separate React + TypeScript + Vite build for the 2016–2019 Bezza Advance, 1280×720 logical canvas. V3 is preserved. V4 is a parked-use test prototype, not a certified vehicle navigation or safety product.
+
+## V4.2 remote iMac testing
+See [V42_LOCAL_SETUP.md](V42_LOCAL_SETUP.md) for the local companion and existing Tailscale SSH/ADB tunnel. The public GitHub Pages edition cannot control the receiver; use the loopback dashboard on the iMac. No native receiver or actual CarPlay integration is bundled.
 
 ## Run on your Mac
 1. Install Node.js 24 (or a compatible current version).
