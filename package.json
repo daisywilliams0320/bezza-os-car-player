@@ -1,12 +1,14 @@
 {
   "name": "bezza-os",
-  "version": "4.0.0",
+  "version": "4.2.0",
   "description": "",
   "main": "index.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/build-sw.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "companion": "node companion/server.mjs",
+    "test:companion": "node --test companion/server.test.mjs"
   },
   "keywords": [],
   "author": "",
