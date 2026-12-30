@@ -36,3 +36,4 @@ All successful functional network tests listed as fixtures are not equivalent to
 - Node fixture: loopback binding, launch/stop, duplicate launch, transport and TLS evidence, manually confirmed screen, missing executable, failure state: PASS (synthetic process).
 - API: cross-origin rejection; missing/incorrect token; arbitrary path and request body rejected: PASS.
 - Actual macOS DHU child, physical phone, remote SSH tunnel, requested screen size, audio: pending owner test. Earlier remote DHU screenshot establishes an independent real projection session, not companion verification.
+- V4.2 browser-level integration test: blocked in the development environment because Chromium executable is missing; interactive dashboard needs owner verification.
