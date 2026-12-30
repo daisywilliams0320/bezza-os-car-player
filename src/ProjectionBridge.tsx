@@ -36,7 +36,7 @@ export function ProjectionBridge(){
     <div><span>SSH/ADB transport</span><b>{state?.transport?'DHU reported connected':'Not verified'}</b></div>
     <div><span>Phone TLS handshake</span><b>{state?.tls?'Reported successful':'Not verified'}</b></div>
     <div><span>Projected display</span><b>{state?.manuallyConfirmed?'User confirmed':'Awaiting visual confirmation'}</b></div>
-    <div><span>Requested resolution</span><b>1280 × 720</b></div>
+    <div><span>Receiver display profile</span><b>DHU default</b></div>
     <div><span>Receiver transport</span><b>Loopback :5999</b></div>
    </div>
    <p className="muted"><Shield size={16}/> The companion controls only its own DHU process. The phone server and SSH tunnel must already be running. It does not control your MacBook or authenticate on behalf of the phone.</p>
