@@ -48,7 +48,7 @@ export function createCompanion({dist=resolve(HERE,'../dist'), executable=join(h
  function send(res,code,body){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(body))}
  const server=createServer((req,res)=>{
   const host='127.0.0.1:'+server.address()?.port,origin='http://'+host;
-  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"frame-ancestors 'none'");res.setHeader('Referrer-Policy','no-referrer');
+  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"frame-ancestors 'none'");res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   if(req.headers.host!==host)return send(res,403,{error:'Invalid local Host.'});
   let path;try{path=decodeURIComponent(new URL(req.url,origin).pathname)}catch{return send(res,400,{error:'Invalid URL'})}
   if(path.startsWith('/api/v42/')){
