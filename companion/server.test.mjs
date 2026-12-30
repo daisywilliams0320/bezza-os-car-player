@@ -8,11 +8,18 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(fn)=>{for(let i=0;i<80;i++){if(await fn())return;await wait(25)}throw Error('Timed out waiting for fixture')};
 test('loopback-only launch/stop, TLS evidence, manual confirmation, and denied requests',async()=>{
  const root=mkdtempSync(join(tmpdir(),'bezza-v42-test-'));const dist=join(root,'dist');mkdirSync(dist);writeFileSync(join(dist,'index.html'),'<h1>Fixture</h1>');
- const fake=join(root,'fake-dhu');writeFileSync(fake,'#!/bin/sh\nprintf "[I]: connected.\\n"\nsleep 0.15\nprintf "ssl state=SSL negotiation finished successfully 1\\nVerify returned: ok\\n"\nexec sleep 30\n',{mode:0o700});
+ const fake=join(root,'fake-dhu');writeFileSync(fake,`#!/usr/bin/env node
+if(process.argv.slice(2).join(' ')!=='--adb=5999')process.exit(2);
+process.stdin.resume();
+process.stdin.on('end',()=>process.exit(3));
+console.log('[I]: connected.');
+setTimeout(()=>{console.log('ssl state=SSL negotiation finished successfully 1');console.log('Verify returned: ok')},150);
+setInterval(()=>{},1000);
+`,{mode:0o700});
  const c=createCompanion({dist,executable:fake,listenPort:0});
  try{
   const port=await c.listen(),base='http://127.0.0.1:'+port;assert.equal(c.server.address().address,'127.0.0.1');
-  const get=()=>fetch(base+'/api/v42/status').then(r=>r.json());const init=await get();assert.equal(init.phase,'idle');assert.equal(init.tls,false);assert(init.executableReady);assert.match(init.token,/^[a-f0-9]{64}$/);
+  const get=()=>fetch(base+'/api/v42/status').then(r=>r.json());const init=await get();assert.equal(init.phase,'idle');assert.equal(init.tls,false);assert(init.executableReady);assert.equal(init.resolution,'DHU default (device negotiated)');assert.match(init.token,/^[a-f0-9]{64}$/);
   assert.equal((await fetch(base+'/')).status,200);
   assert.equal((await fetch(base+'/api/v42/status',{headers:{Origin:'https://evil.example'}})).status,403);
   assert.equal((await fetch(base+'/api/v42/status',{headers:{'Sec-Fetch-Site':'cross-site'}})).status,403);
