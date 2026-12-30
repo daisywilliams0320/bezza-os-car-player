@@ -1,0 +1,115 @@
+/* Bezza OS 5 — original cockpit design. UI-only layer; vehicle and receiver logic are retained. */
+.screen{--bg:#10151d;--panel:#1b222d;--panel2:#242e3b;--fg:#f4f7fa;--muted:#a4b0bf;--line:#aebbd114;--hover:#afc3df13;--surface-high:#2c3747;--dock-bg:#191f29;--shadow:0 8px 22px #04091126;--radius:18px;padding:0 22px 13px;background:var(--bg);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.screen.light{--bg:#e9edf3;--panel:#fbfcfe;--panel2:#edf1f6;--fg:#202b3a;--muted:#697788;--line:#23384b14;--hover:#31465e0b;--surface-high:#e1e7ee;--dock-bg:#f9fbfd;--shadow:0 8px 22px #203c5910}
+.status{height:56px;padding:0 10px;position:relative}
+.brand{font-size:17px;letter-spacing:1.6px;gap:10px}.brand-mark{gap:3px}.brand-mark i{height:19px;width:5px;background:var(--accent)}
+.status-center{position:absolute;left:50%;margin:0;transform:translateX(-50%);gap:10px}
+.status-center>svg{display:none}.status-center>span:first-of-type{font-size:22px;font-weight:650;letter-spacing:-.6px}
+.status-right{gap:7px}.status-right .icon-button{width:36px;height:38px;border-radius:10px}
+.demo-badge{font-size:11px;letter-spacing:.6px;border:0;background:var(--panel2);border-radius:6px}
+.weather-quick{display:flex;gap:4px;align-items:center;background:transparent;padding:5px;border-radius:10px;color:var(--fg);font-size:15px}
+.weather-quick .cockpit-icon{background:transparent;box-shadow:none;border:0;padding:2px}
+.panel{border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow);background:var(--panel)}
+.content{animation:cockpit-enter .28s cubic-bezier(.2,.75,.25,1) both}
+@keyframes cockpit-enter{from{opacity:0;transform:translateY(8px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+h1{font-size:32px;font-weight:660;letter-spacing:-.8px}h2{font-weight:650;letter-spacing:-.35px}
+.eyebrow{letter-spacing:.7px;font-weight:650;font-size:12px}
+.muted{color:var(--muted)}
+.cockpit-home{grid-template-columns:444px minmax(0,1fr);gap:14px}
+.home-left,.home-right{display:grid;min-height:0;min-width:0;gap:14px}
+.home-left{grid-template-rows:minmax(0,1fr) 142px}
+.home-right{grid-template-rows:minmax(0,1fr) 104px}
+.home-map{min-width:0;min-height:0}
+.cockpit-home .vehicle{padding:20px 21px 15px;background:radial-gradient(ellipse at 50% 56%,#35475a 0%,#232e3b 44%,#1b222d 82%);border:1px solid var(--line)}
+.light .cockpit-home .vehicle{background:radial-gradient(ellipse at 50% 58%,#dce5f0 0%,#f3f6fa 52%,#fbfcfe 85%)}
+.cockpit-home .vehicle-heading{align-items:flex-start}
+.cockpit-home .vehicle h1{margin:0;font-size:26px;letter-spacing:-.6px}
+.vehicle-heading p{font-size:13px;margin-top:4px}
+.cockpit-home .chip{font-size:11px;border-radius:8px;padding:7px 9px;white-space:nowrap;background:color-mix(in srgb,var(--panel2) 86%,transparent);color:var(--muted)}
+.cockpit-home .vehicle-art{margin:0 -10px;min-height:0;flex:1}
+.cockpit-home .vehicle-viewer{gap:1px}.cockpit-home .car-stage{min-height:0}
+.cockpit-home .car-canvas{width:101%;height:100%;filter:drop-shadow(0 16px 11px #0005)}
+.cockpit-home .stage-halo{display:none}.cockpit-home .stage-ring{border-color:#b4c5d021;box-shadow:none;width:85%;bottom:13%;height:20%}
+.light .cockpit-home .stage-ring{border-color:#576e8836}
+.cockpit-home .vehicle-viewer .viewer-controls.single{margin:0 0 6px}
+.cockpit-home .vehicle-viewer .viewer-controls.single .paint-shortcut{height:32px;background:var(--panel2);border-radius:10px;padding:0 11px;font-size:12px}
+.cockpit-home .vehicle-data{padding:11px 0 0;border-top:1px solid var(--line);align-items:flex-end}
+.cockpit-home .speed{font-size:44px;letter-spacing:-2.2px;font-weight:620;line-height:.98}
+.cockpit-home .speed small{font-size:14px;letter-spacing:0;font-weight:450}
+.cockpit-home .vehicle-data .muted{font-size:12px}
+.vehicle-right{display:flex;align-items:center;flex-direction:column;gap:3px}
+.cockpit-home .gear{width:38px;height:34px;font-size:23px;background:var(--panel2);color:var(--fg);border:0;border-radius:9px}
+.home-media{display:grid;grid-template-columns:76px minmax(0,1fr) 34px;gap:12px;align-items:center;padding:15px;position:relative}
+.home-media .art-button{padding:0;width:76px;height:76px;align-self:start;margin-top:5px;border-radius:13px;background:transparent}
+.home-media .album-cover{height:76px;width:76px;border-radius:13px}
+.home-media .album-cover>div{gap:0}.home-media .album-cover span:not(.cockpit-icon){display:none}
+.home-media .album-cover .cockpit-icon{background:transparent;border:0;box-shadow:none}
+.media-copy{min-width:0;display:flex;flex-direction:column;align-self:stretch;justify-content:center;gap:3px}
+.media-title{background:none;text-align:left;padding:0;min-width:0;display:flex;flex-direction:column;gap:2px}
+.media-title strong{font-size:19px;font-weight:650;overflow:hidden;max-width:100%;text-overflow:ellipsis;white-space:nowrap}
+.media-title small{font-size:12px;color:var(--muted);overflow:hidden;max-width:100%;white-space:nowrap;text-overflow:ellipsis}
+.home-media .sound-shortcut{align-self:start;background:none;padding:0;margin-top:2px}
+.home-media .transport-mini{margin-top:3px;min-width:0}
+.home-media .seek{margin:2px 0 0;height:3px}.home-media .times{font-size:10px}
+.home-media .playback{height:37px;margin-top:0;gap:15px;justify-content:flex-start}
+.home-media .playback .icon-button{height:32px;width:32px;border-radius:8px}
+.home-media .playback svg{width:18px;height:18px}
+.home-media .playback .play{width:36px;height:36px;display:grid;place-items:center;background:var(--fg);color:var(--bg);border-radius:50%}
+.home-connect{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-width:0}
+.connection-card{display:flex;align-items:center;gap:14px;padding:15px 17px;color:var(--fg);text-align:left;min-width:0}
+.connection-card>div{min-width:0;flex:1;display:flex;flex-direction:column;gap:7px}
+.connection-card b{font-size:18px;font-weight:650;white-space:nowrap}
+.connection-card small{font-size:12px;color:var(--muted);white-space:nowrap}
+.connection-card>svg{color:var(--muted);flex-shrink:0}
+.connection-card:hover{background:var(--panel2)}
+.cockpit-icon{display:inline-grid;place-items:center;flex-shrink:0;position:relative;padding:15%;padding:5px;border-radius:27%;background:var(--icon-bg,#e5e9ee);box-shadow:0 2px 5px #050a1517,inset 0 1px 0 #ffffff32;overflow:hidden;color:#223245;transition:transform .25s cubic-bezier(.19,1.2,.35,1)}
+.cockpit-icon img{width:100%;height:100%;display:block;object-fit:contain;user-select:none;pointer-events:none}
+.cockpit-icon[data-icon="Home"]{--icon-bg:#eff1ee}
+.cockpit-icon[data-icon="Navigation"]{--icon-bg:#d7eaf4}
+.cockpit-icon[data-icon="Music"]{--icon-bg:#f2dce8}
+.cockpit-icon[data-icon="Android Auto"]{--icon-bg:#dceaff;color:#326acb}
+.cockpit-icon[data-icon="CarPlay"]{--icon-bg:#206f4e;color:#f3fff8}
+.cockpit-icon[data-icon="Phone"]{--icon-bg:#d6f2df;color:#276b48}
+.cockpit-icon[data-icon="Apps"]{--icon-bg:#e4e6f0}
+.cockpit-icon[data-icon="Settings"]{--icon-bg:#dce3ea}
+.cockpit-icon[data-icon="Vehicle"]{--icon-bg:#dee6ed}
+.cockpit-icon[data-icon="Sound Studio"]{--icon-bg:#e9deef}
+.cockpit-icon[data-icon="Weather"]{--icon-bg:#dbe9fa}
+.cockpit-icon[data-icon="Radio"]{--icon-bg:#efe1cc}
+.cockpit-icon[data-icon="Google Maps"],.cockpit-icon[data-icon="Apple Maps"]{--icon-bg:#fff}
+.cockpit-icon[data-icon="Spotify"]{--icon-bg:#1c2925}
+.cockpit-icon[data-icon="Waze"]{--icon-bg:#dff3fd;color:#2483a7}
+.cockpit-icon[data-icon="Diagnostics"]{--icon-bg:#d8edeb}
+.app-grid-symbol{width:71%;height:71%;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:12%}
+.app-grid-symbol i{border-radius:30%;background:#5386cb}.app-grid-symbol i:nth-child(2){background:#e9a44d}.app-grid-symbol i:nth-child(3){background:#6ba992}.app-grid-symbol i:nth-child(4){background:#8c79c3}
+.dock{height:86px;margin-top:13px;border:1px solid var(--line);border-radius:18px;background:var(--dock-bg);box-shadow:0 6px 20px #00000010;padding:5px 13px;gap:10px}
+.dock nav{gap:3px;justify-content:space-evenly;align-items:center}
+.dock-item{width:100px;height:70px;gap:5px;border-radius:12px;font-size:12px;font-weight:550}
+.dock-item.current{background:var(--panel2);color:var(--fg)}
+.dock-item.current:after{height:3px;width:18px;left:calc(50% - 9px);bottom:0;background:var(--accent)}
+.dock-item.current .cockpit-icon{transform:translateY(-1px) scale(1.04)}
+.dock-item:hover .cockpit-icon,.app-tile:hover .cockpit-icon{transform:translateY(-2px)}
+.dock-volume{gap:7px;padding-right:10px;border-right:1px solid var(--line)}.dock-volume input{width:70px}
+.map-panel{border-radius:18px;border-color:var(--line);box-shadow:var(--shadow)}
+.map-top-pill,.map-bottom,.map-controls{background:color-mix(in srgb,var(--panel) 96%,transparent);border:1px solid var(--line);border-radius:13px}
+.map-top-pill{padding:12px 15px;font-size:14px;font-weight:600}
+.map-bottom{padding:13px 15px;left:16px;right:16px;bottom:20px}
+.map-bottom strong{font-size:24px;font-weight:650}
+.map-night .leaflet-tile-pane{filter:brightness(.73) invert(1) hue-rotate(174deg) saturate(.48)}
+.apps-page{padding:25px 30px}
+.apps-page .apps-grid{gap:13px;margin-top:22px;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(2,1fr)}
+.apps-page .app-tile{height:206px;gap:11px;background:transparent;border:1px solid transparent;border-radius:15px;justify-content:center}
+.apps-page .app-tile:hover{background:var(--panel2);filter:none;border-color:var(--line)}
+.app-tile strong{font-size:15px;font-weight:650}.app-tile>span:not(.cockpit-icon){font-size:12px}.app-tile .cockpit-icon{padding:10px}
+.primary,.secondary{border-radius:12px;min-height:44px;font-weight:600}.primary{color:#172b40;background:var(--accent)}.secondary{background:var(--panel2);border:1px solid var(--line)}
+.setting-detail,.settings-nav,.utility-card,.nav-sidebar,.nav-guidance-controls{border-radius:var(--radius)}
+.setting-line,.list-row{border-radius:10px}
+.control-modal{border-radius:24px;box-shadow:0 24px 60px #0005}
+.projection-bridge .projection-emblem{background:none;padding:0}
+.album-cover{background:linear-gradient(145deg,#7389b4,#35466e 55%,#222d48);border-radius:14px}
+.sound-studio .panel,.paint-studio{border-radius:18px}
+.studio-visual{background:radial-gradient(ellipse at 50% 54%,#42526922,transparent 65%),var(--panel)}
+.screen .app-tile,.screen .dock-item,.screen .connection-card,.screen .primary,.screen .secondary,.screen .icon-button{transition:background .22s ease,transform .24s cubic-bezier(.18,.85,.3,1.13),box-shadow .24s ease,color .2s}
+.screen .app-tile:active,.screen .dock-item:active,.screen .connection-card:active,.screen .icon-button:active{transform:scale(.96)}
+.screen.reduced *,.screen.performance *{animation-duration:.001s!important;transition-duration:.001s!important}
+@media(prefers-reduced-motion:reduce){.screen *{animation-duration:.001s!important;transition-duration:.001s!important}}

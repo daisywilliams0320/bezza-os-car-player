@@ -1,5 +1,8 @@
-# Bezza OS V4.2 — Local Android Auto Integration Test Edition
-A separate React + TypeScript + Vite build for the 2016–2019 Bezza Advance, 1280×720 logical canvas. V3 is preserved. V4 is a parked-use test prototype, not a certified vehicle navigation or safety product.
+# Bezza OS V5.0 — Cockpit Edition
+V5 is a visual redesign of the tested V4.2 bridge. A separate React + TypeScript + Vite build for the 2016–2019 Bezza Advance, 1280×720 logical canvas. V3 is preserved. V4 is a parked-use test prototype, not a certified vehicle navigation or safety product.
+
+## V5.0 visual update
+Original cockpit design, full-colour locally bundled icons, map-first layout, compact media controls, day/night palettes and reduced-motion support. The V4.2 local receiver bridge is unchanged. Use the public preview for UI testing; external projection requires the existing local companion.
 
 ## V4.2 remote iMac testing
 See [V42_LOCAL_SETUP.md](V42_LOCAL_SETUP.md) for the local companion and existing Tailscale SSH/ADB tunnel. The public GitHub Pages edition cannot control the receiver; use the loopback dashboard on the iMac. No native receiver or actual CarPlay integration is bundled.
@@ -23,7 +26,7 @@ Create a NEW repository for V4; upload the extracted project contents to its roo
 - Voice: top microphone icon → Listen (browser may send speech to external recognition service). Type commands if unavailable. 
 - Diagnostics: Apps → Diagnostics → Export report. Capability detection is distinct from actual connection.
 - Settings → About → Install PWA (Chrome menu fallback if needed). Load online fully, then reopen offline. No third-party tile cache; offline shell, saved music and settings only.
-- Android Auto / CarPlay: see PHONE_PROJECTION_MAC.md. Official desktop software is separate and requires a physical compatible phone. No bridge, receiver or simulated projection is bundled.
+- Android Auto / CarPlay: see PHONE_PROJECTION_MAC.md. Official desktop software is separate and requires a physical compatible phone. A loopback-only companion launches the separately installed official DHU; no receiver binary or simulated projection is bundled.
 
 ## API / dependency decisions
 Leaflet with standard OpenStreetMap raster tiles, attribution visible. Night mode colour treatment applied in CSS. Nominatim public search endpoint for explicit, human-triggered small-volume requests only; 1.2 s spacing per tab and session cache. Respect aggregate public service limits, do not use public service for production, fleet or large-scale traffic. OSRM public demo server for limited development testing only; no availability guarantee. Use a permitted/self-hosted endpoint before substantial or commercial use. Advanced configuration: browser localStorage keys `bezza-geocoder` and `bezza-router` accept your own HTTPS CORS-capable Nominatim/OSRM compatible endpoints, set by operator via developer tools; verify provider terms. Request data: place queries to geocoder, origin/destination coordinates to router. Tile requests reveal visible map area. Open-Meteo city lookup/forecast with no API key for personal noncommercial testing; commercial service terms differ. Weather queries send city/selected coordinates. Spotify external link only; OAuth/SDK playback requires provider eligibility, authorisation and applicable account requirements; no credentials or DRM bypass. 

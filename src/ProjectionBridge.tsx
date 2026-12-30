@@ -1,3 +1,4 @@
+import {CockpitIcon} from './CockpitIcons';
 import React,{useEffect,useRef,useState} from 'react';
 import {AlertCircle,CheckCircle2,ExternalLink,Monitor,Power,RefreshCw,Shield,Square,Wifi} from 'lucide-react';
 import {AndroidAutoIcon} from './BrandIcons';
@@ -15,8 +16,8 @@ export function ProjectionBridge(){
  const running=state?.pid!=null;
  return <div className="utility-grid projection-bridge">
   <section className="panel utility-card projection-intro">
-   <div className="projection-emblem"><AndroidAutoIcon size={62}/></div>
-   <h1>Android Auto</h1><p className="muted">Official desktop receiver · V4.2</p>
+   <div className="projection-emblem"><CockpitIcon name="Android Auto" size={76}/></div>
+   <h1>Android Auto</h1><p className="muted">Official desktop receiver · bridge 4.2</p>
    {!local?<><div className="status-callout"><AlertCircle/> Local companion required</div><p>Open the local Bezza OS dashboard on the iMac to control its official Android Auto receiver. This public web edition never sends device-control requests.</p><a className="primary" href={LOCAL_COMPANION+'/'} target="_blank" rel="noreferrer">Open iMac dashboard <ExternalLink size={17}/></a><p className="muted">Start the companion on the same Mac first. See V42_LOCAL_SETUP.md in the project.</p></>:<>
    <div className="status-callout" style={{color:state?.tls?'#65d2a4':undefined}} role="status">{state?.tls?<CheckCircle2/>:<AlertCircle/>}{state?names[state.phase]:'Local companion unavailable'}</div>
    <p>{state?.detail||'Start the V4.2 companion on this iMac and reload.'}</p>

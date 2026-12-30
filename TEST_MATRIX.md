@@ -1,3 +1,10 @@
+# V5.0 visual regression — 2026-12-30
+
+- PASS: production build and existing companion automated tests.
+- PASS: Chromium 1280×720 rendered day/night home, dock, apps, vehicle paint, sound studio, music, settings and public bridge state; no page errors in the exercised flows.
+- Live map tiles were intentionally blocked in the local visual fixture; real external service availability was not retested.
+- Physical Android Auto and CarPlay were not retested; the V4.2 bridge remains unchanged.
+
 # V4 QA matrix — 2026-12-28 
 Environment: Linux Chromium via Playwright, 1280×720, production build hosted on localhost. Tests use synthetic location coordinates and controlled response fixtures for search/routing/weather; not real journeys. External OSM tile server timed out. Actual network provider results, physical phone and emulator are not verified. 
 | Feature | Expected | Actual / status | Dependency |
