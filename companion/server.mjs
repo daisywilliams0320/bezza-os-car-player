@@ -1,8 +1,8 @@
 import {createServer} from 'node:http';
 import {spawn} from 'node:child_process';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
-import {accessSync,constants,createReadStream,existsSync,mkdtempSync,realpathSync,rmSync,statSync,writeFileSync} from 'node:fs';
-import {homedir,tmpdir} from 'node:os';
+import {accessSync,constants,createReadStream,existsSync,realpathSync,statSync} from 'node:fs';
+import {homedir} from 'node:os';
 import {dirname,extname,join,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -14,12 +14,10 @@ export const PRODUCTION_PORT=8766;
 /** The production caller supplies only fixed command paths and ports. Test injection is not accessible through HTTP. */
 export function createCompanion({dist=resolve(HERE,'../dist'), executable=join(homedir(),'Library/Android/sdk/extras/google/auto/desktop-head-unit'), listenPort=PRODUCTION_PORT, receiverPort=5999}={}){
  if(!existsSync(join(dist,'index.html'))) throw Error('Build Bezza OS first: npm run build');
- const root=realpathSync(dist), token=randomBytes(32).toString('hex'), configDir=mkdtempSync(join(tmpdir(),'bezza-dhu-'));
- const config=join(configDir,'headunit.ini');
- writeFileSync(config,'[general]\ntouch = true\ntouchpad = false\ncontroller = false\nresolution = 1280x720\ndpi = 160\nframerate = 30\n',{mode:0o600});
+ const root=realpathSync(dist), token=randomBytes(32).toString('hex');
  let child=null, phase='idle', note='Ready to launch the official DHU. Prepare the phone and tunnel first.', startedAt=null, endedAt=null, transport=false, tls=false, sslFinished=false, manuallyConfirmed=false, killTimer=null;
  const executableReady=()=>{try{accessSync(executable,constants.X_OK);return true}catch{return false}};
- const status=()=>({version:'4.2.0',executableReady:executableReady(),phase,detail:note,transport,tls,manuallyConfirmed,startedAt,endedAt,receiverPort,resolution:'1280 × 720 (requested)',pid:child?.pid??null});
+ const status=()=>({version:'4.2.0',executableReady:executableReady(),phase,detail:note,transport,tls,manuallyConfirmed,startedAt,endedAt,receiverPort,resolution:'DHU default (device negotiated)',pid:child?.pid??null});
  function reset(){transport=false;tls=false;sslFinished=false;manuallyConfirmed=false;}
  function inspect(line){
   if(/failed to read from transport|disconnect\. exiting|connection refused|ssl negotiation failed|verify returned:\s*(?!ok\b)\S/i.test(line)){phase='error';note='DHU reported a transport or authentication failure. Check phone server and SSH tunnel.';reset();return}
@@ -32,10 +30,13 @@ export function createCompanion({dist=resolve(HERE,'../dist'), executable=join(h
   if(!executableReady())return {code:503,error:'DHU binary not executable. Install Android Auto DHU in SDK Manager, then chmod +x if needed.'};
   reset();phase='starting';note='Launching DHU. An external window should open when the phone connects.';startedAt=new Date().toISOString();endedAt=null;
   // Fixed command, fixed arguments; no shell, no input from browser.
-  const p=spawn(executable,['--adb='+receiverPort,'-c',config],{cwd:dirname(executable),stdio:['ignore','pipe','pipe'],shell:false,windowsHide:true});child=p;
-  for(const stream of [p.stdout,p.stderr]){let pending='';stream.setEncoding('utf8');stream.on('data',data=>{pending=(pending+data).slice(-16384);let lines=pending.split(/\r?\n/);pending=lines.pop()||'';for(const line of lines)if(child===p)inspect(line)})}
-  p.once('error',()=>{if(child===p){phase='error';note='Unable to start DHU. Check SDK installation and permissions.';child=null;reset();endedAt=new Date().toISOString()}});
-  p.once('exit',(code,signal)=>{if(child!==p)return;if(killTimer){clearTimeout(killTimer);killTimer=null}const requested=phase==='stopping';child=null;reset();endedAt=new Date().toISOString();if(requested||code===0&&phase!=='error'){phase='idle';note=requested?'Companion-managed DHU stopped.':'DHU window closed.'}else{phase='error';note='DHU exited'+(code!==null?' (code '+code+')':signal?' ('+signal+')':'')+'. Check that the phone server and SSH tunnel are active.'}});
+  const p=spawn(executable,['--adb='+receiverPort],{cwd:dirname(executable),stdio:['pipe','pipe','pipe'],shell:false,windowsHide:true});child=p;
+  // Keep the console input stream open: an EOF can cause interactive DHU to exit.
+  p.stdin.on('error',()=>{});
+  console.log('[DHU] Launching --adb='+receiverPort);
+  for(const stream of [p.stdout,p.stderr]){let pending='';stream.setEncoding('utf8');stream.on('data',data=>{pending=(pending+data).slice(-16384);let lines=pending.split(/\r?\n/);pending=lines.pop()||'';for(const line of lines){console.log('[DHU] '+line);if(child===p)inspect(line)}})}
+  p.once('error',err=>{console.error('[DHU] Spawn error:',err.message);if(child===p){phase='error';note='Unable to start DHU. Check SDK installation and permissions.';child=null;reset();endedAt=new Date().toISOString()}});
+  p.once('exit',(code,signal)=>{console.log('[DHU] Exited:',code,signal);if(child!==p)return;if(killTimer){clearTimeout(killTimer);killTimer=null}const requested=phase==='stopping';child=null;reset();endedAt=new Date().toISOString();if(requested||code===0&&phase!=='error'){phase='idle';note=requested?'Companion-managed DHU stopped.':'DHU window closed.'}else{phase='error';note='DHU exited'+(code!==null?' (code '+code+')':signal?' ('+signal+')':'')+'. Check that the phone server and SSH tunnel are active.'}});
   return {code:202};
  }
  function stop(){
@@ -73,7 +74,7 @@ export function createCompanion({dist=resolve(HERE,'../dist'), executable=join(h
    if(req.method==='HEAD')return res.end();createReadStream(real).pipe(res);
   }catch{return send(res,404,{error:'Not found'})}
  });
- return {server,status,listen:()=>new Promise((ok,fail)=>{server.once('error',fail);server.listen(listenPort,'127.0.0.1',()=>ok(server.address().port))}),close:async()=>{if(child){const p=child;stop();await new Promise(r=>{p.once('exit',r);p.once('error',r);setTimeout(r,3400).unref()})}await new Promise(r=>server.close(r));rmSync(configDir,{recursive:true,force:true})}};
+ return {server,status,listen:()=>new Promise((ok,fail)=>{server.once('error',fail);server.listen(listenPort,'127.0.0.1',()=>ok(server.address().port))}),close:async()=>{if(child){const p=child;stop();await new Promise(r=>{p.once('exit',r);p.once('error',r);setTimeout(r,3400).unref()})}await new Promise(r=>server.close(r))}};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  if(process.platform!=='darwin'){console.error('The production DHU companion is macOS-only.');process.exit(1)}
