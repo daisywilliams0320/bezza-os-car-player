@@ -30,3 +30,9 @@ Environment: Linux Chromium via Playwright, 1280×720, production build hosted o
 | Animation performance | Fluid transition | Visual inspection; no FPS benchmark | Device |
  
 All successful functional network tests listed as fixtures are not equivalent to successful live provider verification. The supplied Navigation_Fixture screenshot uses invented **test fixture** route geometry and explicitly is not a real route. Diagnostics and Android Auto screenshots may also show fixture weather/GPS from the test session. Browser test script is provided in tests/; uses Playwright and a generated test tone (not music). 
+
+## V4.2 additional tests (2026-12-30)
+- TypeScript + Vite + production shell: PASS.
+- Node fixture: loopback binding, launch/stop, duplicate launch, transport and TLS evidence, manually confirmed screen, missing executable, failure state: PASS (synthetic process).
+- API: cross-origin rejection; missing/incorrect token; arbitrary path and request body rejected: PASS.
+- Actual macOS DHU child, physical phone, remote SSH tunnel, requested screen size, audio: pending owner test. Earlier remote DHU screenshot establishes an independent real projection session, not companion verification.
